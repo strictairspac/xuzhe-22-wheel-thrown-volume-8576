@@ -16,4 +16,60 @@ export type Parameters = Record<string, InputValue>
 export type Role = 'operator' | 'reviewer' | 'reader'
 export type Snapshot = { id: string; at: string; scenario: string; parameters: Parameters; inputs: string[]; result: Result }
 export type Handoff = { runId: string; at: string; note: string }
-export type State = { items: Item[]; runs: Snapshot[]; handoffs: Handoff[]; role: Role }
+
+export type TrimBasis = { shrink: number; freeboard: number; target: number }
+export type TrimRoundOutcome = 'planned' | 'in-band' | 'unreachable' | 'gap'
+export type TrimAssignment = {
+  pointId: string
+  name: string
+  height: number
+  fromDiameter: number
+  steps: number
+  stepMm: number
+  toDiameter: number
+}
+export type TrimRound = {
+  id: string
+  at: string
+  trigger: 'start' | 'remeasure'
+  confirmedPointId?: string
+  basis: TrimBasis
+  step: number
+  tolerance: number
+  baselineVolume: number
+  projectedVolume: number
+  targetLow: number
+  targetHigh: number
+  movedCount: number
+  totalSteps: number
+  assignments: TrimAssignment[]
+  outcome: TrimRoundOutcome
+  message: string
+}
+export type TrimCutRecord = {
+  id: string
+  pointId: string
+  roundId: string
+  steps: number
+  stepMm: number
+  measuredDiameter: number
+  at: string
+}
+export type TrimMeasurement = { id: string; pointId: string; diameter: number; at: string }
+export type TrimSessionStatus = 'active' | 'achieved' | 'blocked'
+export type TrimSession = {
+  id: string
+  createdAt: string
+  updatedAt: string
+  basis: TrimBasis
+  step: number
+  tolerance: number
+  caps: Record<string, number>
+  baselineDiameters: Record<string, number>
+  cuts: TrimCutRecord[]
+  measurements: TrimMeasurement[]
+  rounds: TrimRound[]
+  status: TrimSessionStatus
+  stopReason?: string
+}
+export type State = { items: Item[]; runs: Snapshot[]; handoffs: Handoff[]; role: Role; trim?: TrimSession }

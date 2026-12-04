@@ -8,6 +8,7 @@ import FieldInput from '../components/FieldInput'
 import ResultPanel from '../components/ResultPanel'
 import ScenarioPicker from '../components/ScenarioPicker'
 import SectionHead from '../components/SectionHead'
+import TrimPanel from '../components/TrimPanel'
 
 export default function Workbench() {
   const { items, role, runs } = useWorkspace()
@@ -46,5 +47,6 @@ export default function Workbench() {
       </form>
       {run ? <ResultPanel result={run.result} /> : <section className="panel"><h2>等待演算</h2><p>{meta.method}</p></section>}
     </div>
+    <TrimPanel parameters={values} />
   </main>
 }

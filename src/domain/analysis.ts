@@ -1,8 +1,5 @@
 import type { Finding, Item, Parameters, Result } from '../core/types'
-
-function frustumVolume(lowerRadius: number, upperRadius: number, height: number): number {
-  return Math.PI * height * (lowerRadius ** 2 + lowerRadius * upperRadius + upperRadius ** 2) / 3000
-}
+import { computeVolume, toProfile } from './volume'
 
 function ml(value: number): string {
   return `${value.toFixed(1)} mL`
@@ -12,9 +9,7 @@ export function evaluate(items: Item[], p: Parameters): Result {
   const scale = 1 - Number(p.shrink) / 100
   const freeboard = Number(p.freeboard)
   const target = Number(p.target)
-  const points = items.map(({ id, name, values }) => ({
-    id, name, height: Number(values.height), radius: Number(values.diameter) / 2,
-  })).sort((a, b) => a.height - b.height)
+  const points = toProfile(items)
   const emptyPlot: Result['plot'] = { title: '烧后分段可用容量', unit: 'mL', variant: 'bars', marks: [] }
   if (points.length < 2) {
     return {
@@ -23,8 +18,8 @@ export function evaluate(items: Item[], p: Parameters): Result {
       metrics: [], findings: [], plot: emptyPlot,
     }
   }
-  if (points[0]?.height !== 0 || points.some((point, index) => !Number.isFinite(point.height + point.radius)
-      || point.radius < 0 || (index > 0 && point.height === points[index - 1]?.height))) {
+  if (points[0]?.height !== 0 || points.some((point, index) => !Number.isFinite(point.height + point.diameter)
+      || point.diameter < 0 || (index > 0 && point.height === points[index - 1]?.height))) {
     return {
       headline: '请核对内腔量点',
       summary: '内底高度需为零，每个高度保留一个量点，内径不小于零。',
@@ -39,37 +34,25 @@ export function evaluate(items: Item[], p: Parameters): Result {
     }
   }
 
-  const firedHeight = (points.at(-1)?.height ?? 0) * scale
-  const fillHeight = Math.max(0, firedHeight - freeboard)
+  const breakdown = computeVolume(points, { shrink: Number(p.shrink), freeboard })
   const findings: Finding[] = []
   const marks: Result['plot']['marks'] = []
-  let fullVolume = 0
-  let usableVolume = 0
-  for (let index = 1; index < points.length; index++) {
-    const low = points[index - 1]
-    const high = points[index]
-    if (!low || !high) continue
-    const floor = low.height * scale
-    const ceiling = high.height * scale
-    const bottomRadius = low.radius * scale
-    const rimRadius = high.radius * scale
-    const span = ceiling - floor
-    const filled = Math.max(0, Math.min(span, fillHeight - floor))
-    const fillRadius = bottomRadius + filled / span * (rimRadius - bottomRadius)
-    const totalSegment = frustumVolume(bottomRadius, rimRadius, span)
-    const filledSegment = frustumVolume(bottomRadius, fillRadius, filled)
-    fullVolume += totalSegment
-    usableVolume += filledSegment
-    marks.push({ label: high.name, value: Number(filledSegment.toFixed(2)), limit: Number(totalSegment.toFixed(2)) })
+  for (const segment of breakdown.segments) {
+    const { filledVolume, total, filled, floor, ceiling, highName, id, label } = segment
+    marks.push({ label: highName, value: Number(filledVolume.toFixed(2)), limit: Number(total.toFixed(2)) })
     findings.push({
-      id: high.id,
-      title: `${low.name} → ${high.name}`,
-      value: ml(filledSegment),
-      detail: `烧后高度 ${floor.toFixed(1)}–${ceiling.toFixed(1)} mm，分段满口 ${ml(totalSegment)}，计入液高 ${filled.toFixed(1)} mm。`,
-      tone: filled === span ? 'good' : 'neutral',
+      id,
+      title: label,
+      value: ml(filledVolume),
+      detail: `烧后高度 ${floor.toFixed(1)}–${ceiling.toFixed(1)} mm，分段满口 ${ml(total)}，计入液高 ${filled.toFixed(1)} mm。`,
+      tone: filled === segment.span ? 'good' : 'neutral',
     })
   }
 
+  const usableVolume = breakdown.usableVolume
+  const fullVolume = breakdown.fullVolume
+  const firedHeight = breakdown.firedHeight
+  const fillHeight = breakdown.fillHeight
   const margin = usableVolume - target
   return {
     headline: fillHeight === 0 ? '留边达到内腔总高' : margin >= 0 ? '容量达到目标' : '容量低于目标',

@@ -1,0 +1,57 @@
+.trim-panel { margin-top: 20px; }
+.trim-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; margin-bottom: 16px; }
+.trim-head h2 { margin-bottom: 6px; }
+.trim-head p { margin-bottom: 0; max-width: 78ch; font-size: 14px; }
+.trim-head .pill { margin-top: 4px; }
+.trim-basis-line { font-size: 14px; color: var(--muted); background: var(--bg); border: 1px solid var(--line); padding: 10px 14px; margin-bottom: 14px; }
+.trim-basis-line strong { color: var(--fg); font-family: var(--code); font-weight: 600; }
+.trim-deficit { color: var(--warn); }
+.trim-options-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 640px; margin-bottom: 14px; }
+.trim-option input { max-width: 220px; }
+.trim-cap-scroll { margin-bottom: 4px; }
+.trim-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13.5px; min-width: 720px; }
+.trim-table th, .trim-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.trim-table thead th { color: var(--fg); background: var(--panel-strong); font-size: 12.5px; white-space: nowrap; }
+.trim-table tbody tr:last-child td, .trim-table tbody tr:last-child th { border-bottom: 0; }
+.trim-table .trim-anchor-row th, .trim-table .trim-anchor-row td { background: color-mix(in oklch, var(--panel-strong) 70%, var(--panel)); }
+.trim-table input[type=number] { min-height: 36px; padding: 6px 9px; max-width: 130px; }
+.trim-num { font-family: var(--code); white-space: nowrap; }
+.trim-measured-tag { color: var(--good); font-size: 11px; }
+.trim-role-hint { margin: 0; font-size: 13px; color: var(--muted); align-self: center; }
+.trim-banner { display: grid; gap: 2px; padding: 12px 16px; margin: 16px 0; border: 1px solid var(--line); border-left: 4px solid var(--muted); background: var(--bg); font-size: 14px; }
+.trim-banner strong { font-size: 15px; }
+.trim-banner span { color: var(--muted); }
+.trim-banner-active { border-left-color: var(--accent); }
+.trim-banner-achieved { border-left-color: var(--good); background: color-mix(in oklch, var(--good) 8%, var(--panel)); }
+.trim-banner-blocked { border-left-color: var(--warn); background: color-mix(in oklch, var(--warn) 9%, var(--panel)); }
+.trim-cut-plan { display: grid; gap: 1px; }
+.trim-cut-plan strong { color: var(--accent); font-family: var(--code); font-size: 14px; }
+.trim-cut-plan small { color: var(--muted); font-size: 12px; }
+.trim-no-cut { color: var(--muted); }
+.trim-measure { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.trim-measure input { width: 96px; min-height: 36px; }
+.trim-measure .small-button { min-height: 36px; padding-inline: 12px !important; font-size: 12.5px !important; }
+.trim-cell-error { flex-basis: 100%; color: var(--warn); font-size: 12px; }
+.trim-done-cell { display: grid; gap: 1px; }
+.trim-done-cell output { font-family: var(--code); font-weight: 600; color: var(--good); }
+.trim-done-cell small { color: var(--muted); font-size: 11.5px; }
+.trim-session-actions { margin-top: 16px; }
+.trim-logs { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-top: 22px; }
+.trim-log-block { border: 1px solid var(--line); background: var(--bg); padding: 14px 16px; min-width: 0; }
+.trim-log-block h3 { font-size: 14px; margin-bottom: 10px; }
+.trim-empty-note { font-size: 13px; margin-bottom: 0; }
+.trim-cut-log, .trim-round-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.trim-cut-log li, .trim-round-log li { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-top: 1px solid var(--line); padding-top: 9px; }
+.trim-cut-log li:first-child, .trim-round-log li:first-child { border-top: 0; padding-top: 0; }
+.trim-cut-log strong, .trim-round-log strong { display: block; font-size: 13.5px; }
+.trim-cut-log small, .trim-round-log small { display: block; font-size: 12px; line-height: 1.45; }
+.trim-cut-log time, .trim-round-log time { font-size: 11.5px; color: var(--muted); white-space: nowrap; font-family: var(--code); padding-top: 2px; }
+.trim-round-log .pill { flex-shrink: 0; }
+.trim-engine-note { margin: 18px 0 0; font-size: 12.5px; }
+@media (max-width: 720px) {
+  .trim-head { flex-direction: column; gap: 8px; }
+  .trim-options-grid { grid-template-columns: 1fr; }
+  .trim-measure { flex-direction: column; align-items: stretch; }
+  .trim-measure input { width: 100%; }
+  .trim-logs { grid-template-columns: 1fr; }
+}
